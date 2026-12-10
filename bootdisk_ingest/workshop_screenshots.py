@@ -48,10 +48,10 @@ def discover(manifest,w):
     titles={normalized_title(e['normalized']['title']) for e in entries};sections={};usage=defaultdict(set);conflicts=set()
     # Shared desktop/navigation artwork must be detected even on unlisted lessons.
     for frame in w.frames:
-        headings={normalized_title(t['text']['cp1252_view']) for channel in (2,39,114) if channel<=len(frame.sprites) for t in [w.text(frame,channel)] if t and 1<len(t['text']['cp1252_view'].strip())<65}
+        frame_headings={normalized_title(t['text']['cp1252_view']) for channel in (2,39,114) if channel<=len(frame.sprites) for t in [w.text(frame,channel)] if t and 1<len(t['text']['cp1252_view'].strip())<65}
         for sprite in frame.sprites:
             link=w.links.resolve(sprite) if sprite.kind else None
-            if link and link.cast.kind==1:usage[(link.library,link.member)].update(headings)
+            if link and link.cast.kind==1:usage[(link.library,link.member)].update(frame_headings)
     boundaries={n for n in starts.values() if n}
     # Repeated labels ending in Start also occur inside lessons; only verified introductions bound sections.
     for e in entries:
