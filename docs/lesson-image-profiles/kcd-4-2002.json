@@ -1,0 +1,21 @@
+{
+  "schema": "bootdisk-reviewed-lesson-images-1",
+  "manifest": "sha256:99feecc559e0bcb27e58e3c457677c4f632d175c9b00422c8f7b9a26f62ef3d5",
+  "selections": [
+    {
+      "entry": "I13",
+      "title": "Recover4all",
+      "label": "RecoverStart",
+      "introduction_frame": 749,
+      "frame": 751,
+      "channel": 2,
+      "heading": "Recover4all",
+      "library": 1,
+      "member": 518,
+      "member_resource": 671,
+      "metadata_sha256": "adc63341cd50c59136885199a739412eec5e15dfb2c6e8b3dc27665dd9f4fbc7",
+      "pixels_sha256": "1255963db9fdbf11b6e3cf5219ee80e13f022cd11cfb3098dd7a169f4f0f4f51",
+      "review_note": "Original lesson bitmap visually inspected on 2026-12-10; matches program and linked lesson. No executable version inferred."
+    }
+  ]
+}
