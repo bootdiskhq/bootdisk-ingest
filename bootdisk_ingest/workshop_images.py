@@ -10,7 +10,7 @@ from .formats.director import DirectorError
 from .formats.director.binary import View
 
 
-def extract(manifest_path, context, output, *, selection_rule='artwork of the same shelf sprite whose behavior selects the workshop destination'):
+def extract(manifest_path, context, output, *, selections=None, selection_rule='artwork of the same shelf sprite whose behavior selects the workshop destination'):
     raw=Path(manifest_path).read_bytes();manifest=json.loads(raw);ref='sha256:'+hashlib.sha256(raw).hexdigest()
     w=context['workshop'];archives=context['archives'];sources={s['path']:{k:s[k] for k in ('path','size','sha256')} for s in context['sources']}
     bindings={b['library']:b['source_path'] for b in context['bindings']}
@@ -32,7 +32,8 @@ def extract(manifest_path, context, output, *, selection_rule='artwork of the sa
         if len(matches)!=1:raise DirectorError('Missing or ambiguous workshop image resource')
         return resource(link.library,matches[0],tag)
     for entry in manifest['entries']:
-        selection=entry['evidence']['selection'];nav=selection['navigation'];frame=w.frames[nav['frame']-1];sprite=frame.sprites[nav['channel']-1];link=w.links.resolve(sprite)
+        if selections is not None and entry['source_id'] not in selections:continue
+        selection=selections[entry['source_id']] if selections is not None else entry['evidence']['selection'];nav=selection['navigation'];frame=w.frames[nav['frame']-1];sprite=frame.sprites[nav['channel']-1];link=w.links.resolve(sprite)
         try:
             if not link or link.cast.kind!=1:raise DirectorError('Workshop shelf artwork is not a bitmap')
             v=View(link.cast.data,'workshop bitmap');direct=v.span(23,1)[0]==32
