@@ -31,6 +31,11 @@ class SelectionTests(unittest.TestCase):
     def result(self):return discover({'entries':[self.e]},self.w)
     def test_icon_does_not_stop_independent_screenshot_search(self):
         self.w.frame('Example',[(2,10)]);s,r=self.result();self.assertEqual(s['I1']['navigation']['frame'],2)
+    def test_persistent_introduction_icon_is_not_a_screenshot(self):
+        self.w=Workshop();self.w.labels[b'ExampleStart']=[self.w.frame('Example',[(3,10)])]
+        self.w.frame('Example',[(3,10)]);self.assertFalse(self.result()[0])
+    def test_body_mention_is_not_a_lesson_heading(self):
+        self.w.frame('Unlisted program',[(3,10)],['Example']);self.assertFalse(self.result()[0])
     def test_existing_screenshot_not_replaced(self):
         self.e['files']['discovered']['screenshot']={'exists':True,'is_file':True};self.w.frame('Example',[(2,10)])
         s,r=self.result();self.assertFalse(s);self.assertEqual(r[0]['status'],'existing')

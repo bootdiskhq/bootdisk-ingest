@@ -19,6 +19,11 @@ def values(w, frame):
     return [t['text']['cp1252_view'].strip() for s in frame.sprites if s.kind
             for t in [w.text(frame,s.channel)] if t]
 
+def headings(w,frame):
+    # Qualified Director workshop title channels; ordinary body text is not a heading.
+    return [t['text']['cp1252_view'].strip() for c in (2,39,114) if c<=len(frame.sprites)
+            for t in [w.text(frame,c)] if t]
+
 def version_conflict(title,texts):
     match=re.fullmatch(r'(.*?)([0-9]+(?:[.][0-9]+)*[a-z]*)',title.strip(),re.I)
     if not match:return False
@@ -35,7 +40,7 @@ def introduction(w, entry):
         evidence=entry.get('evidence',{});label=(evidence.get('destination') or {}).get('cp1252_view')
         starts={evidence.get('frame_action',{}).get('frame')} if label else set()
     starts={n for n in starts if type(n) is int and 1<=n<=len(w.frames)}
-    matches=[n for n in starts if any(normalized_title(t)==title for t in values(w,w.frames[n-1]))]
+    matches=[n for n in starts if any(normalized_title(t)==title for t in headings(w,w.frames[n-1]))]
     return matches[0] if len(matches)==1 else None
 
 def discover(manifest,w):
@@ -52,18 +57,21 @@ def discover(manifest,w):
     for e in entries:
         sid=e['source_id'];start=starts[sid];title=normalized_title(e['normalized']['title']);frames=[]
         if start:
+            intro_art={(link.library,link.member) for sprite in w.frames[start-1].sprites if sprite.kind for link in [w.links.resolve(sprite)] if link and link.cast.kind==1}
             end=min([n for n in boundaries if n>start]+[len(w.frames)+1,start+33])
             for frame in w.frames[start:end-1]:
                 texts=values(w,frame);norm={normalized_title(t) for t in texts}
                 if title in norm and version_conflict(e['normalized']['title'],texts):conflicts.add(sid)
-                if title not in norm or (norm & titles)-{title}:continue
+                if title not in {normalized_title(t) for t in headings(w,frame)} or (norm & titles)-{title}:continue
                 pictures=[]
                 for sprite in frame.sprites:
                     link=w.links.resolve(sprite) if sprite.kind else None
                     if not link or link.cast.kind!=1 or sprite.channel in EXCLUDED or len(link.cast.data)<24:continue
                     top,left,bottom,right=struct.unpack('>hhhh',link.cast.data[2:10]);width,height=right-left,bottom-top
                     if not (120<=width<=1024 and 80<=height<=768):continue
-                    key=(link.library,link.member);usage[key].add(title)
+                    key=(link.library,link.member)
+                    if key in intro_art:continue
+                    usage[key].add(title)
                     pictures.append({'frame':frame.number,'channel':sprite.channel,'library':link.library,'member':link.member,'width':width,'height':height})
                 frames.append(pictures)
         sections[sid]=frames
