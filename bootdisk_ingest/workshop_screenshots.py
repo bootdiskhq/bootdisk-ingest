@@ -127,6 +127,9 @@ def inspect(source,manifest_path,output):
             expected=replay_reviewed(manifest,context['workshop'],selections,outcomes)
             images=extract(manifest_path,context,stage/'images',selections=selections,selection_rule='Independent lesson screenshot: exact title, bounded section, unique non-shared bitmap')
             extracted={a['entry_source_id'] for a in images['assets']}
+            images['method']='kcd-independent-lesson-screenshots-1'
+            for outcome in images['outcomes']:
+                if outcome['entry'] in extracted:outcome['issues']=[]
             for asset in images['assets']:
                 if asset['entry_source_id'] in expected and asset['pixels']['sha256']!=expected[asset['entry_source_id']]:raise ValueError('Reviewed bitmap pixels changed')
                 asset['kind']='screenshot'

@@ -70,6 +70,10 @@ class OriginalMediaTests(unittest.TestCase):
             with self.subTest(mid=mid),tempfile.TemporaryDirectory() as t:
                 manifest=root/'final'/(mid+'-observe/manifest.json');r=inspect(root/mid,manifest,Path(t)/'out');rows={x['entry']:x for x in r['entries']}
                 self.assertEqual(len(rows),len(json.loads(manifest.read_bytes())['entries']))
+                images=json.loads((Path(t)/'out/images/images.json').read_text())
+                self.assertEqual(images['method'],'kcd-independent-lesson-screenshots-1')
+                selected={a['entry_source_id'] for a in images['assets']}
+                self.assertTrue(all(not o['issues'] for o in images['outcomes'] if o['entry'] in selected))
                 if mid=='kcd-13-2001':
                     self.assertEqual(sum(x['status']=='selected' for x in rows.values()),30)
                     for sid in ['I1','I5','I12','I20','I25']:self.assertEqual(rows[sid]['status'],'selected')
