@@ -68,9 +68,9 @@ def consumes_property(script, name):
 
 
 class Workshop:
-    def __init__(self, movie, casts):
+    def __init__(self, movie, casts, *, allow_short_external=False):
         self.movie = movie
-        self.links = CastLinks(movie, casts)
+        self.links = CastLinks(movie, casts, allow_short_external=allow_short_external)
         if len(movie.ids('VWSC')) != 1 or len(movie.ids('VWLB')) != 1:
             raise DirectorError('Workshop requires one score and labels')
         self.score = Score(movie, movie.ids('VWSC')[0]); self.frames = tuple(self.score.frames())
@@ -210,7 +210,7 @@ class Workshop:
         return out,coverage
 
 
-def observe(source_root, inventory_manifest, *, context=None):
+def observe(source_root, inventory_manifest, *, context=None, introductions_only=False):
     root=Path(source_root).resolve(); raw=Path(inventory_manifest).read_bytes(); previous=json.loads(raw)
     rows=previous['file_inventory']; inventory=FileInventory.from_records(FileRecord(**r) for r in rows)
     sources=[];archives={}
@@ -236,7 +236,8 @@ def observe(source_root, inventory_manifest, *, context=None):
             if len(names)!=1:raise DirectorError('Unknown or ambiguous workshop library '+basename)
             casts[lib.id],source_path=open_source(names[0])
         bindings.append({'library':lib.id,'source_path':source_path,'declared_path':raw_value(lib.path)})
-    workshop=Workshop(movie,casts);entries,coverage=workshop.entries(inventory,root)
+    workshop=Workshop(movie,casts,allow_short_external=introductions_only)
+    entries,coverage=([],[]) if introductions_only else workshop.entries(inventory,root)
     if context is not None:
         context.update(workshop=workshop,archives=archives,bindings=bindings,sources=sources)
     return {'schema_version':'kcd-director-experimental-1','generator':{'name':'bootdisk-ingest','version':'legacy-tools-1'},

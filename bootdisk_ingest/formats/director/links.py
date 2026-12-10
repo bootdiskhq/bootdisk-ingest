@@ -21,7 +21,7 @@ class MemberLink:
 
 
 class CastLinks:
-    def __init__(self, movie, external_casts=None):
+    def __init__(self, movie, external_casts=None, *, allow_short_external=False):
         self.members = {}
         self.unresolved_libraries = []
         supplied = dict(external_casts or {})
@@ -37,7 +37,9 @@ class CastLinks:
                 archive = supplied[lib.id]
                 parent = 1024  # Standalone D6 casts use the root logical library.
                 first, last = archive.standalone_bounds()
-                if (first, last) != (lib.first_member, lib.last_member):
+                if (first, last) != (lib.first_member, lib.last_member) and not (
+                    allow_short_external and first == lib.first_member and last < lib.last_member
+                ):
                     raise DirectorError(f"External cast {lib.id}: DRCF bounds differ from MCsL")
             else:
                 if lib.id in supplied:
